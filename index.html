@@ -56,15 +56,6 @@
       pointer-events: none;
     }
 
-    .eyebrow {
-      font-size: 0.78rem;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 1rem;
-      opacity: 0.9;
-    }
-
     h1 {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-weight: 400;
@@ -147,6 +138,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.8s ease;
+      white-space: nowrap;
     }
 
     #hud-bar.visible {
@@ -184,6 +176,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.4s ease;
+      text-align: center;
     }
 
     #status-toast.show {
@@ -234,31 +227,30 @@
     // =========================================================================
     const CONFIG = {
       tituloPortada: "Fin del viaje… ¿o el principio?",
-      subtituloUmbral: "Iniciación a Meta Quest 3\nUn recuerdo compartido entre los 8",
+      subtituloUmbral: "Un recuerdo compartido entre los 8\nGracias por vivir esta experiencia",
 
       // Archivo de música en la misma carpeta que este index.html
       audioUrl: "musica.mp3",
       volumenMaximo: 0.48,
 
-      // Galería 360°: 10 fotos + 1 vídeo (11 cuadros en círculo perfecto).
+      // Galería 360°: 10 fotos en círculo perfecto.
       elementos: [
-        { tipo: "foto",  src: "foto01.jpg",  pie: "Recuerdo 01" },
-        { tipo: "foto",  src: "foto02.jpg",  pie: "Recuerdo 02" },
-        { tipo: "foto",  src: "foto03.jpg",  pie: "Recuerdo 03" },
-        { tipo: "foto",  src: "foto04.jpg",  pie: "Recuerdo 04" },
-        { tipo: "foto",  src: "foto05.jpg",  pie: "Recuerdo 05" },
-        { tipo: "foto",  src: "foto06.jpg",  pie: "Recuerdo 06" },
-        { tipo: "foto",  src: "foto07.jpg",  pie: "Recuerdo 07" },
-        { tipo: "foto",  src: "foto08.jpg",  pie: "Recuerdo 08" },
-        { tipo: "foto",  src: "foto09.jpg",  pie: "Recuerdo 09" },
-        { tipo: "foto",  src: "foto10.jpg",  pie: "Recuerdo 10" },
-        { tipo: "video", src: "video01.mp4", pie: "Momento en vídeo" }
+        { tipo: "foto", src: "foto01.jpg", pie: "Recuerdo 01" },
+        { tipo: "foto", src: "foto02.jpg", pie: "Recuerdo 02" },
+        { tipo: "foto", src: "foto03.jpg", pie: "Recuerdo 03" },
+        { tipo: "foto", src: "foto04.jpg", pie: "Recuerdo 04" },
+        { tipo: "foto", src: "foto05.jpg", pie: "Recuerdo 05" },
+        { tipo: "foto", src: "foto06.jpg", pie: "Recuerdo 06" },
+        { tipo: "foto", src: "foto07.jpg", pie: "Recuerdo 07" },
+        { tipo: "foto", src: "foto08.jpg", pie: "Recuerdo 08" },
+        { tipo: "foto", src: "foto09.jpg", pie: "Recuerdo 09" },
+        { tipo: "foto", src: "foto10.jpg", pie: "Recuerdo 10" }
       ],
 
       // Acto 3: Dedicatoria especial en letra manuscrita blanca sobre panel oscuro
       agradecimiento: {
-        cabecera: "CON TODO NUESTRO AGRADECIMIENTO",
-        nombres: "Eva Cernuda  &  María Inmaculada",
+        cabecera: "AGRADECIMIENTO ESPECIAL",
+        nombres: "Eva Cernuda & María Inmaculada",
         mensaje: "Gracias de corazón.\nSin vosotras, este curso no habría sido posible."
       }
     };
@@ -266,143 +258,119 @@
 
     document.getElementById('ui-title').textContent = CONFIG.tituloPortada;
 
+    // --- Utilidad para avisos discretos ---
     const toastEl = document.getElementById('status-toast');
     let toastTimer = null;
     function mostrarAviso(texto) {
       toastEl.textContent = texto;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4000);
     }
 
-    // --- Gestión de música con fade-in suave ---
+    // --- Audio con entrada suave (fade-in) ---
     const audio = new Audio(CONFIG.audioUrl);
     audio.loop = true;
     audio.volume = 0;
-    let musicaSilenciada = false;
+    let musicaActiva = true;
     let fadeInterval = null;
 
+    const btnAudioToggle = document.getElementById('btn-audio-toggle');
     function iniciarMusica() {
-      if (musicaSilenciada) return;
+      if (!musicaActiva) return;
       audio.play().then(() => {
         clearInterval(fadeInterval);
         fadeInterval = setInterval(() => {
-          if (musicaSilenciada) {
-            clearInterval(fadeInterval);
-            return;
-          }
           if (audio.volume < CONFIG.volumenMaximo) {
-            audio.volume = Math.min(CONFIG.volumenMaximo, audio.volume + 0.018);
+            audio.volume = Math.min(CONFIG.volumenMaximo, audio.volume + 0.02);
           } else {
             clearInterval(fadeInterval);
           }
         }, 120);
       }).catch(() => {
-        // Si aún no está el archivo musica.mp3 en la carpeta, continúa en silencio
+        // Si musica.mp3 aún no está en la carpeta, continúa en silencio sin romper la app
       });
     }
 
-    const btnAudioToggle = document.getElementById('btn-audio-toggle');
     btnAudioToggle.addEventListener('click', () => {
-      musicaSilenciada = !musicaSilenciada;
-      if (musicaSilenciada) {
+      musicaActiva = !musicaActiva;
+      if (musicaActiva) {
+        btnAudioToggle.textContent = 'Música: ON';
+        iniciarMusica();
+      } else {
+        clearInterval(fadeInterval);
         audio.pause();
         btnAudioToggle.textContent = 'Música: OFF';
-      } else {
-        iniciarMusica();
-        btnAudioToggle.textContent = 'Música: ON';
       }
     });
 
-    // --- Esperar a que carguen las fuentes manuscritas antes de pintar los paneles 3D ---
-    async function esperarFuentes() {
-      try {
-        await Promise.all([
-          document.fonts.load('400 72px "Sacramento"'),
-          document.fonts.load('400 44px "Cormorant Garamond"'),
-          document.fonts.load('300 32px "Plus Jakarta Sans"')
-        ]);
-        await document.fonts.ready;
-      } catch (e) {
-        // Fallback silencioso a fuentes del sistema si no hay conexión
-      }
-    }
-
-    // --- Inicialización de la escena 3D ---
-    await esperarFuentes();
-
+    // --- Escena, Cámara y Renderizador WebXR ---
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x04060c);
     scene.fog = new THREE.FogExp2(0x04060c, 0.048);
 
     const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(0, 1.6, 0.01);
+    camera.position.set(0, 1.62, 0.01);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
     renderer.xr.enabled = true;
     document.body.appendChild(renderer.domElement);
 
-    // Controles para navegar en 360° en PC / móvil
+    // Controles para explorar en 360° desde ordenador o móvil
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 1.6, -2);
+    controls.target.set(0, 1.62, -2);
     controls.enablePan = false;
     controls.enableZoom = false;
-    controls.rotateSpeed = -0.42;
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
+    controls.rotateSpeed = -0.45;
     controls.update();
 
-    // --- Iluminación elegante de museo ---
-    scene.add(new THREE.AmbientLight(0xd8e2ff, 0.85));
+    // --- Iluminación ambiental minimalista ---
+    scene.add(new THREE.AmbientLight(0xdce6ff, 0.85));
+    const luzCalida = new THREE.PointLight(0xe6c67c, 1.5, 18);
+    luzCalida.position.set(0, 3.6, 0);
+    scene.add(luzCalida);
 
-    const luzCenital = new THREE.PointLight(0xffe6b3, 1.8, 16, 1.5);
-    luzCenital.position.set(0, 3.8, 0);
-    scene.add(luzCenital);
-
-    const luzRelleno = new THREE.HemisphereLight(0x8aa2d8, 0x090c16, 0.55);
-    scene.add(luzRelleno);
-
-    // --- Suelo minimalista con anillos concéntricos dorados ---
+    // --- Suelo minimalista con anillos concéntricos ---
     const floorGroup = new THREE.Group();
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(15, 72),
+      new THREE.CircleGeometry(16, 72),
       new THREE.MeshStandardMaterial({
         color: 0x070a14,
         roughness: 0.32,
-        metalness: 0.55
+        metalness: 0.48
       })
     );
     floor.rotation.x = -Math.PI / 2;
     floorGroup.add(floor);
 
-    [1.4, 2.8, 4.1, 5.4].forEach((r, idx) => {
+    [1.5, 3.0, 4.6].forEach((r, i) => {
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(r - 0.007, r + 0.007, 120),
+        new THREE.RingGeometry(r - 0.008, r + 0.008, 96),
         new THREE.MeshBasicMaterial({
           color: 0xe6c67c,
           transparent: true,
-          opacity: 0.18 - idx * 0.035,
+          opacity: 0.16 - i * 0.04,
           side: THREE.DoubleSide
         })
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.004;
+      ring.position.y = 0.003;
       floorGroup.add(ring);
     });
     scene.add(floorGroup);
 
     // --- Partículas flotantes de luz cálida ---
-    function crearTexturaBrillo() {
+    function crearTexturaParticula() {
       const c = document.createElement('canvas');
       c.width = 64;
       c.height = 64;
       const ctx = c.getContext('2d');
       const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      g.addColorStop(0, 'rgba(255, 246, 220, 1)');
+      g.addColorStop(0, 'rgba(255, 245, 214, 1)');
       g.addColorStop(0.35, 'rgba(230, 198, 124, 0.45)');
       g.addColorStop(1, 'rgba(230, 198, 124, 0)');
       ctx.fillStyle = g;
@@ -410,38 +378,40 @@
       return new THREE.CanvasTexture(c);
     }
 
-    const numParticulas = 280;
+    const numParticulas = 260;
     const pPositions = new Float32Array(numParticulas * 3);
     const pSpeeds = new Float32Array(numParticulas);
     for (let i = 0; i < numParticulas; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const rad = 1.6 + Math.random() * 8.0;
-      pPositions[i * 3] = Math.cos(ang) * rad;
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 1.4 + Math.random() * 8.0;
+      pPositions[i * 3] = Math.cos(angle) * radius;
       pPositions[i * 3 + 1] = Math.random() * 4.8;
-      pPositions[i * 3 + 2] = Math.sin(ang) * rad;
-      pSpeeds[i] = 0.0012 + Math.random() * 0.0028;
+      pPositions[i * 3 + 2] = Math.sin(angle) * radius;
+      pSpeeds[i] = 0.0014 + Math.random() * 0.0028;
     }
 
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-    const pMat = new THREE.PointsMaterial({
-      size: 0.085,
-      map: crearTexturaBrillo(),
-      transparent: true,
-      opacity: 0.72,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-    const particles = new THREE.Points(pGeo, pMat);
+    const particles = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({
+        size: 0.085,
+        map: crearTexturaParticula(),
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
     scene.add(particles);
 
-    // --- Utilidad para dibujar paneles de texto en alta resolución ---
+    // --- Utilidad para generar paneles de texto nítidos en Canvas ---
     function crearPanelCanvas({
       ancho = 1024,
-      alto = 420,
+      alto = 512,
       titulo = "",
       cuerpo = "",
-      borde = "rgba(255,255,255,0.2)",
+      borde = "rgba(255, 255, 255, 0.2)",
       fondo = "rgba(10, 14, 26, 0.78)",
       colorTitulo = "#e6c67c",
       fuenteTitulo = '400 54px "Cormorant Garamond", Georgia, serif',
@@ -454,7 +424,7 @@
 
       ctx.fillStyle = fondo;
       ctx.beginPath();
-      ctx.roundRect(12, 12, ancho - 24, alto - 24, 28);
+      ctx.roundRect(12, 12, ancho - 24, alto - 24, 34);
       ctx.fill();
 
       ctx.lineWidth = 2.5;
@@ -467,16 +437,16 @@
       if (titulo) {
         ctx.fillStyle = colorTitulo;
         ctx.font = fuenteTitulo;
-        ctx.fillText(titulo, ancho / 2, cuerpo ? alto * 0.36 : alto * 0.52);
+        ctx.fillText(titulo, ancho / 2, cuerpo ? alto * 0.35 : alto * 0.5);
       }
 
       if (cuerpo) {
-        ctx.fillStyle = '#e7edf9';
+        ctx.fillStyle = '#edf2ff';
         ctx.font = fuenteCuerpo;
         const lineas = cuerpo.split('\n');
-        const startY = titulo ? alto * 0.60 : alto * 0.5 - ((lineas.length - 1) * 22);
-        lineas.forEach((linea, i) => {
-          ctx.fillText(linea, ancho / 2, startY + i * 44);
+        const startY = titulo ? alto * 0.58 : alto * 0.5 - ((lineas.length - 1) * 24);
+        lineas.forEach((linea, idx) => {
+          ctx.fillText(linea, ancho / 2, startY + idx * 48);
         });
       }
 
@@ -486,24 +456,23 @@
       return tex;
     }
 
-    // --- Botones 3D interactivos ---
+    // --- Utilidad para botones 3D interactivos ---
     const interactivos = [];
-    function crearBoton3D(texto, posicion, color = '#e6c67c', onClick) {
+    function crearBoton3D(texto, pos, colorBorde = '#e6c67c', onClick) {
       const tex = crearPanelCanvas({
-        ancho: 680,
-        alto: 150,
+        ancho: 760,
+        alto: 170,
         titulo: texto,
-        borde: color,
-        fondo: 'rgba(14, 18, 30, 0.88)',
-        colorTitulo: color,
+        borde: colorBorde,
+        fondo: 'rgba(16, 20, 34, 0.88)',
+        colorTitulo: colorBorde,
         fuenteTitulo: '500 32px "Plus Jakarta Sans", sans-serif'
       });
-
       const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.96, 0.22),
+        new THREE.PlaneGeometry(1.12, 0.25),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true })
       );
-      mesh.position.copy(posicion);
+      mesh.position.copy(pos);
       mesh.userData = { tipo: 'boton', onClick };
       interactivos.push(mesh);
       return mesh;
@@ -514,39 +483,40 @@
     // =========================================================================
     const acto1Group = new THREE.Group();
 
-    const texUmbral = crearPanelCanvas({
-      ancho: 1200,
-      alto: 420,
-      titulo: CONFIG.tituloPortada,
-      cuerpo: CONFIG.subtituloUmbral,
-      borde: 'rgba(230, 198, 124, 0.32)',
-      fondo: 'rgba(9, 13, 24, 0.72)',
-      colorTitulo: '#ffffff',
-      fuenteTitulo: '400 66px "Cormorant Garamond", Georgia, serif',
-      fuenteCuerpo: '300 30px "Plus Jakarta Sans", sans-serif'
-    });
+    function crearTexturaUmbral() {
+      return crearPanelCanvas({
+        ancho: 1120,
+        alto: 420,
+        titulo: CONFIG.tituloPortada,
+        cuerpo: CONFIG.subtituloUmbral,
+        borde: 'rgba(230, 198, 124, 0.32)',
+        fondo: 'rgba(10, 14, 26, 0.72)',
+        colorTitulo: '#ffffff',
+        fuenteTitulo: '400 62px "Cormorant Garamond", Georgia, serif',
+        fuenteCuerpo: '300 32px "Plus Jakarta Sans", sans-serif'
+      });
+    }
 
     const cartelUmbral = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.35, 0.82),
-      new THREE.MeshBasicMaterial({ map: texUmbral, transparent: true })
+      new THREE.PlaneGeometry(2.35, 0.88),
+      new THREE.MeshBasicMaterial({ map: crearTexturaUmbral(), transparent: true })
     );
-    cartelUmbral.position.set(0, 1.86, -2.9);
+    cartelUmbral.position.set(0, 1.85, -2.8);
     acto1Group.add(cartelUmbral);
 
-    const btnAbrir = crearBoton3D("ABRIR RECUERDOS", new THREE.Vector3(0, 1.15, -2.55), '#e6c67c', () => {
+    const btnAbrir = crearBoton3D("ABRIR RECUERDO", new THREE.Vector3(0, 1.12, -2.5), '#e6c67c', () => {
       cambiarActo(2);
     });
     acto1Group.add(btnAbrir);
     scene.add(acto1Group);
 
     // =========================================================================
-    // ACTO 2: GALERÍA 360° CON MARCOS 3D ELEGANTES (FOTOS + VÍDEO)
+    // ACTO 2: GALERÍA 360° CON MARCOS 3D ELEGANTES (10 FOTOS)
     // =========================================================================
     const acto2Group = new THREE.Group();
     acto2Group.visible = false;
 
     const tarjetas = [];
-    const videosActivos = [];
     const textureLoader = new THREE.TextureLoader();
 
     // Materiales compartidos para los marcos 3D
@@ -557,11 +527,10 @@
     });
 
     function crearPlaceholderElemento(item, indice) {
-      const esVideo = item.tipo === 'video';
       return crearPanelCanvas({
         ancho: 900,
         alto: 620,
-        titulo: esVideo ? `▶ VÍDEO` : `FOTO ${indice + 1}`,
+        titulo: `FOTO ${indice + 1}`,
         cuerpo: `${item.pie}\nArchivo esperado: ${item.src}`,
         borde: 'rgba(230, 198, 124, 0.35)',
         fondo: 'rgba(14, 19, 34, 0.94)',
@@ -628,7 +597,7 @@
       const anchoCalculado = THREE.MathUtils.clamp(alturaBase * aspect, 0.72, 1.48);
       const altoCalculado = anchoCalculado / aspect;
 
-      // Actualiza el plano de la imagen/vídeo
+      // Actualiza el plano de la imagen
       tarjetaData.plano.geometry.dispose();
       tarjetaData.plano.geometry = new THREE.PlaneGeometry(anchoCalculado, altoCalculado);
 
@@ -680,45 +649,23 @@
       interactivos.push(plano);
       tarjetas.push(datosTarjeta);
 
-      // Carga real de fotografía o vídeo
-      if (item.tipo === 'video') {
-        const videoEl = document.createElement('video');
-        videoEl.src = item.src;
-        videoEl.crossOrigin = 'anonymous';
-        videoEl.loop = true;
-        videoEl.muted = true; // Silenciado para no pisar la música de fondo
-        videoEl.playsInline = true;
-        videoEl.preload = 'metadata';
-
-        videoEl.addEventListener('loadedmetadata', () => {
-          if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
-            ajustarProporcionCuadro(datosTarjeta, videoEl.videoWidth / videoEl.videoHeight);
+      // Carga real de la fotografía
+      textureLoader.load(
+        item.src,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 4;
+          if (tex.image && tex.image.width && tex.image.height) {
+            ajustarProporcionCuadro(datosTarjeta, tex.image.width / tex.image.height);
           }
-          const videoTex = new THREE.VideoTexture(videoEl);
-          videoTex.colorSpace = THREE.SRGBColorSpace;
-          matContenido.map = videoTex;
+          matContenido.map = tex;
           matContenido.needsUpdate = true;
-          videosActivos.push(videoEl);
-          if (actoActual === 2) videoEl.play().catch(() => {});
-        });
-      } else {
-        textureLoader.load(
-          item.src,
-          (tex) => {
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = 4;
-            if (tex.image && tex.image.width && tex.image.height) {
-              ajustarProporcionCuadro(datosTarjeta, tex.image.width / tex.image.height);
-            }
-            matContenido.map = tex;
-            matContenido.needsUpdate = true;
-          },
-          undefined,
-          () => {
-            // Si aún no está el archivo .jpg, mantiene el placeholder elegante
-          }
-        );
-      }
+        },
+        undefined,
+        () => {
+          // Si aún no está el archivo .jpg, mantiene el placeholder elegante
+        }
+      );
 
       acto2Group.add(grupo);
     });
@@ -823,6 +770,19 @@
     acto3Group.add(btnVolver);
     scene.add(acto3Group);
 
+    // Redibujar los paneles de texto en cuanto carguen las fuentes web (Sacramento y Cormorant)
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        cartelUmbral.material.map.dispose();
+        cartelUmbral.material.map = crearTexturaUmbral();
+        cartelUmbral.material.needsUpdate = true;
+
+        placaGracias.material.map.dispose();
+        placaGracias.material.map = crearTexturaAgradecimiento();
+        placaGracias.material.needsUpdate = true;
+      });
+    }
+
     // --- Control de actos ---
     let actoActual = 1;
     function cambiarActo(nuevoActo) {
@@ -835,15 +795,6 @@
       // Atenuar ligeramente la galería en el Acto 3 para dar todo el protagonismo al agradecimiento
       tarjetas.forEach(t => {
         t.plano.material.opacity = (nuevoActo === 3) ? 0.18 : 0.98;
-      });
-
-      // Reproducir vídeos solo cuando la galería está activa
-      videosActivos.forEach(v => {
-        if (nuevoActo === 2) {
-          v.play().catch(() => {});
-        } else {
-          v.pause();
-        }
       });
     }
 
@@ -984,7 +935,7 @@
         if (hits.length > 0) objetoApuntado = hits[0].object;
       }
 
-      // Levitación sutil y acercamiento suave al apuntar a cualquier foto o vídeo
+      // Levitación sutil y acercamiento suave al apuntar a cualquier foto
       tarjetas.forEach(item => {
         const esApuntado = (objetoApuntado === item.plano && actoActual === 2);
         const factorAcercar = esApuntado ? 0.85 : 1.0;
