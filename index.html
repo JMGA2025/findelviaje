@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Galería en el Vacío · Clausura Meta Quest 3</title>
 
-  <!-- Tipografías elegantes: manuscrita limpia para el agradecimiento y moderna para la interfaz -->
+  <!-- Tipografías elegantes: manuscrita limpia para el agradecimiento, moderna para interfaz y tecnológica para la órbita -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&family=Sacramento&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Orbitron:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500&family=Sacramento&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -211,7 +211,7 @@
 
   <!-- Barra inferior discreta para PC/móvil -->
   <div id="hud-bar">
-    <span>Arrastra para girar 360° · Haz clic en los botones</span>
+    <span>Arrastra para girar 360° · Agarra los planetas · Clic en botones</span>
     <button id="btn-audio-toggle" type="button">Música: ON</button>
   </div>
 
@@ -223,7 +223,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // =========================================================================
-    // CONFIGURACIÓN PRINCIPAL (Nombres de archivos y textos)
+    // CONFIGURACIÓN PRINCIPAL (Nombres de archivos, términos y textos)
     // =========================================================================
     const CONFIG = {
       tituloPortada: "Fin del viaje… ¿o el principio?",
@@ -233,18 +233,35 @@
       audioUrl: "musica.mp3",
       volumenMaximo: 0.48,
 
-      // Galería 360°: 10 fotos con guiños sutiles a la terminología del curso
+      // Galería 360°: 10 fotografías con marcos limpios
       elementos: [
-        { tipo: "foto", src: "foto01.jpg", pie: "Primer contacto" },
-        { tipo: "foto", src: "foto02.jpg", pie: "Botón Meta" },
-        { tipo: "foto", src: "foto03.jpg", pie: "Passthrough" },
-        { tipo: "foto", src: "foto04.jpg", pie: "Accesos rápidos" },
-        { tipo: "foto", src: "foto05.jpg", pie: "Seguimiento de manos" },
-        { tipo: "foto", src: "foto06.jpg", pie: "Zona de juego" },
-        { tipo: "foto", src: "foto07.jpg", pie: "Explorando en 360°" },
-        { tipo: "foto", src: "foto08.jpg", pie: "Nuevas perspectivas" },
-        { tipo: "foto", src: "foto09.jpg", pie: "En equipo" },
-        { tipo: "foto", src: "foto10.jpg", pie: "El comienzo" }
+        { tipo: "foto", src: "foto01.jpg", titulo: "Recuerdo 01" },
+        { tipo: "foto", src: "foto02.jpg", titulo: "Recuerdo 02" },
+        { tipo: "foto", src: "foto03.jpg", titulo: "Recuerdo 03" },
+        { tipo: "foto", src: "foto04.jpg", titulo: "Recuerdo 04" },
+        { tipo: "foto", src: "foto05.jpg", titulo: "Recuerdo 05" },
+        { tipo: "foto", src: "foto06.jpg", titulo: "Recuerdo 06" },
+        { tipo: "foto", src: "foto07.jpg", titulo: "Recuerdo 07" },
+        { tipo: "foto", src: "foto08.jpg", titulo: "Recuerdo 08" },
+        { tipo: "foto", src: "foto09.jpg", titulo: "Recuerdo 09" },
+        { tipo: "foto", src: "foto10.jpg", titulo: "Recuerdo 10" }
+      ],
+
+      // Terminología del curso orbitando en el espacio superior
+      terminosOrbita: [
+        "Passthrough",
+        "Realidad Mixta (XR)",
+        "Realidad Virtual (VR)",
+        "Botón Meta",
+        "Menú Universal",
+        "Accesos Rápidos",
+        "Hand Tracking",
+        "Gatillo",
+        "Avatar",
+        "Transmitir (Casting)",
+        "WebXR",
+        "SideQuest",
+        "Orígenes Desconocidos"
       ],
 
       // Acto 3: Dedicatoria especial en letra manuscrita blanca sobre panel oscuro
@@ -568,7 +585,7 @@
         ancho: 900,
         alto: 620,
         titulo: `FOTO ${indice + 1}`,
-        cuerpo: `${item.pie}\nArchivo esperado: ${item.src}`,
+        cuerpo: `${item.titulo}\nArchivo esperado: ${item.src}`,
         borde: 'rgba(230, 198, 124, 0.35)',
         fondo: 'rgba(14, 19, 34, 0.94)',
         colorTitulo: '#e6c67c',
@@ -643,39 +660,6 @@
       const nuevoMarco = construirMarco3D(anchoCalculado, altoCalculado);
       tarjetaData.grupo.add(nuevoMarco.grupoMarco);
       tarjetaData.marcoObj = nuevoMarco;
-
-      // Recoloca el pie discreto justo debajo del nuevo marco
-      if (tarjetaData.etiqueta) {
-        tarjetaData.etiqueta.position.y = -altoCalculado / 2 - 0.13;
-      }
-    }
-
-    // Crea un pie de foto discreto y limpio con guiño al vocabulario del curso
-    function crearTexturaEtiquetaPie(texto) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 640;
-      canvas.height = 100;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = 'rgba(10, 14, 26, 0.72)';
-      ctx.beginPath();
-      ctx.roundRect(40, 14, 560, 72, 36);
-      ctx.fill();
-
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(230, 198, 124, 0.35)';
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#edf2ff';
-      ctx.font = '300 28px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(texto, 320, 51);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      return tex;
     }
 
     const totalElementos = CONFIG.elementos.length;
@@ -707,25 +691,11 @@
       plano.position.z = 0.008;
       grupo.add(plano);
 
-      // Etiqueta sutil bajo el marco con el guiño del curso
-      const etiqueta = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.92, 0.145),
-        new THREE.MeshBasicMaterial({
-          map: crearTexturaEtiquetaPie(item.pie),
-          transparent: true,
-          opacity: 0.42
-        })
-      );
-      etiqueta.position.set(0, -altoInicial / 2 - 0.13, 0.014);
-      grupo.add(etiqueta);
-
       const datosTarjeta = {
         tipo: 'cuadro',
         grupo,
         plano,
         marcoObj,
-        etiqueta,
-        textoPie: item.pie,
         basePos: new THREE.Vector3(baseX, baseY, baseZ),
         fase: i * 0.75
       };
@@ -753,6 +723,290 @@
 
       acto2Group.add(grupo);
     });
+
+    // =========================================================================
+    // ÓRBITA SUPERIOR DE TERMINOLOGÍA DEL CURSO (TIPOGRAFÍA TECNOLÓGICA)
+    // =========================================================================
+    const orbitaTerminosGroup = new THREE.Group();
+    const nodosTerminos = [];
+
+    function crearTexturaTermino(texto, esAcentoDorado) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Resplandor sutil cian o dorado sin recargar
+      ctx.shadowColor = esAcentoDorado ? 'rgba(230, 198, 124, 0.55)' : 'rgba(130, 212, 255, 0.52)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = esAcentoDorado ? 'rgba(248, 232, 188, 0.92)' : 'rgba(226, 242, 255, 0.88)';
+      ctx.font = '400 44px "Orbitron", sans-serif';
+      ctx.fillText(texto.toUpperCase(), canvas.width / 2, canvas.height / 2);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const totalTerminos = CONFIG.terminosOrbita.length;
+    CONFIG.terminosOrbita.forEach((termino, i) => {
+      const angulo = (i / totalTerminos) * Math.PI * 2;
+      const nivelAlto = (i % 2 === 0);
+      const radio = nivelAlto ? 4.55 : 5.05;
+      const altura = nivelAlto ? 2.82 : 3.38;
+      const esAcentoDorado = (i % 3 === 0);
+
+      const matTermino = new THREE.MeshBasicMaterial({
+        map: crearTexturaTermino(termino, esAcentoDorado),
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false
+      });
+
+      const meshTermino = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 0.38), matTermino);
+      meshTermino.position.set(Math.cos(angulo) * radio, altura, Math.sin(angulo) * radio);
+      meshTermino.lookAt(0, altura - 0.55, 0);
+
+      nodosTerminos.push({
+        mesh: meshTermino,
+        termino,
+        esAcentoDorado,
+        baseY: altura,
+        fase: i * 0.65
+      });
+      orbitaTerminosGroup.add(meshTermino);
+    });
+    acto2Group.add(orbitaTerminosGroup);
+
+    // =========================================================================
+    // MINI-PLANETAS INTERACTIVOS (AGARRAR Y SOLTAR EN VR / ARRASTRAR EN PC)
+    // =========================================================================
+    const planetasGroup = new THREE.Group();
+    const planetas = [];
+
+    // Textura procedural estilizada de la Tierra (océano profundo + continentes luminosos)
+    function crearTexturaTierra() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, '#13315c');
+      grad.addColorStop(0.5, '#0b2545');
+      grad.addColorStop(1, '#13315c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Masas continentales estilizadas
+      const continentes = [
+        [95, 92, 54, 34, 0.2], [135, 165, 34, 48, -0.25],
+        [255, 78, 62, 32, 0.1], [278, 148, 42, 46, 0.18],
+        [365, 96, 68, 38, -0.15], [412, 178, 32, 22, 0.3]
+      ];
+      ctx.fillStyle = '#388e7c';
+      continentes.forEach(([x, y, rx, ry, rot]) => {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Luces sutiles y nubes suaves
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      for (let i = 0; i < 18; i++) {
+        ctx.beginPath();
+        ctx.ellipse((i * 73) % 512, 36 + ((i * 41) % 184), 28 + (i % 24), 7, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Casquetes polares
+      ctx.fillStyle = 'rgba(232, 244, 255, 0.65)';
+      ctx.fillRect(0, 0, 512, 16);
+      ctx.fillRect(0, 240, 512, 16);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Textura procedural para la Luna
+    function crearTexturaLuna() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#cfd6e3';
+      ctx.fillRect(0, 0, 256, 128);
+      for (let i = 0; i < 26; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(130, 142, 164, 0.45)' : 'rgba(255, 255, 255, 0.25)';
+        ctx.beginPath();
+        ctx.arc((i * 47) % 256, (i * 29) % 128, 4 + (i % 10), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Textura procedural de bandas suaves para Saturno
+    function crearTexturaSaturno() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, '#c2a673');
+      g.addColorStop(0.22, '#e6c67c');
+      g.addColorStop(0.42, '#b9935a');
+      g.addColorStop(0.62, '#f0d79b');
+      g.addColorStop(0.82, '#c8a267');
+      g.addColorStop(1.0, '#9e7e4f');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Textura procedural para Marte
+    function crearTexturaMarte() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 128);
+      g.addColorStop(0, '#c96f4a');
+      g.addColorStop(0.5, '#a84a2f');
+      g.addColorStop(1, '#c96f4a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.fillStyle = 'rgba(72, 26, 16, 0.35)';
+      for (let i = 0; i < 14; i++) {
+        ctx.beginPath();
+        ctx.ellipse((i * 59) % 256, 24 + ((i * 31) % 80), 18 + (i % 14), 9, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function registrarPlaneta({ nombre, radio, homePos, textura, colorAtmosfera, conLuna = false, conAnillo = false, fase = 0 }) {
+      const grupo = new THREE.Group();
+      grupo.position.copy(homePos);
+
+      const esfera = new THREE.Mesh(
+        new THREE.SphereGeometry(radio, 32, 32),
+        new THREE.MeshStandardMaterial({
+          map: textura,
+          roughness: 0.52,
+          metalness: 0.12
+        })
+      );
+      grupo.add(esfera);
+
+      // Halo atmosférico minimalista
+      const atmosfera = new THREE.Mesh(
+        new THREE.SphereGeometry(radio * 1.12, 28, 28),
+        new THREE.MeshBasicMaterial({
+          color: colorAtmosfera,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.BackSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      grupo.add(atmosfera);
+
+      let lunaOrbita = null;
+      if (conLuna) {
+        lunaOrbita = new THREE.Group();
+        const luna = new THREE.Mesh(
+          new THREE.SphereGeometry(radio * 0.27, 20, 20),
+          new THREE.MeshStandardMaterial({ map: crearTexturaLuna(), roughness: 0.85 })
+        );
+        luna.position.set(radio * 1.85, radio * 0.18, 0);
+        lunaOrbita.add(luna);
+        grupo.add(lunaOrbita);
+      }
+
+      if (conAnillo) {
+        const anillo = new THREE.Mesh(
+          new THREE.RingGeometry(radio * 1.38, radio * 2.15, 64),
+          new THREE.MeshBasicMaterial({
+            color: 0xe6c67c,
+            transparent: true,
+            opacity: 0.52,
+            side: THREE.DoubleSide
+          })
+        );
+        anillo.rotation.x = Math.PI / 2.35;
+        anillo.rotation.y = 0.22;
+        grupo.add(anillo);
+      }
+
+      // Esfera invisible un poco más amplia para facilitar agarrarlo con mando o mano
+      const hitbox = new THREE.Mesh(
+        new THREE.SphereGeometry(radio * 1.48, 16, 16),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      grupo.add(hitbox);
+
+      const datosPlaneta = {
+        tipo: 'planeta',
+        nombre,
+        grupo,
+        esfera,
+        atmosfera,
+        lunaOrbita,
+        hitbox,
+        homePos: homePos.clone(),
+        fase,
+        agarradoPor: null
+      };
+      hitbox.userData = datosPlaneta;
+      interactivos.push(hitbox);
+      planetas.push(datosPlaneta);
+      planetasGroup.add(grupo);
+    }
+
+    // Colocados al alcance de la mano (altura pecho/cintura y a los lados para no tapar el centro)
+    registrarPlaneta({
+      nombre: 'Tierra',
+      radio: 0.105,
+      homePos: new THREE.Vector3(-0.62, 1.18, -0.88),
+      textura: crearTexturaTierra(),
+      colorAtmosfera: 0x6ecbff,
+      conLuna: true,
+      fase: 0
+    });
+
+    registrarPlaneta({
+      nombre: 'Saturno',
+      radio: 0.09,
+      homePos: new THREE.Vector3(0.64, 1.20, -0.86),
+      textura: crearTexturaSaturno(),
+      colorAtmosfera: 0xe6c67c,
+      conAnillo: true,
+      fase: 2.1
+    });
+
+    registrarPlaneta({
+      nombre: 'Marte',
+      radio: 0.072,
+      homePos: new THREE.Vector3(-1.04, 1.24, -0.10),
+      textura: crearTexturaMarte(),
+      colorAtmosfera: 0xff8a65,
+      fase: 4.2
+    });
+
+    acto2Group.add(planetasGroup);
 
     // Botón flotante para pasar al agradecimiento especial
     const btnMencion = crearBoton3D("★ AGRADECIMIENTO ESPECIAL", new THREE.Vector3(0, 0.76, -2.35), '#e6c67c', () => {
@@ -786,54 +1040,52 @@
       ctx.roundRect(24, 24, w - 48, h - 48, 36);
       ctx.fill();
 
-      // Doble filete fino muy elegante
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      // Borde exterior dorado sutil y filete interior elegante
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(230, 198, 124, 0.55)';
       ctx.stroke();
 
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(230, 198, 124, 0.45)';
       ctx.beginPath();
       ctx.roundRect(42, 42, w - 84, h - 84, 26);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(230, 198, 124, 0.2)';
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Cabecera discreta
+      // Cabecera superior discreta
       ctx.fillStyle = 'rgba(230, 198, 124, 0.85)';
-      ctx.font = '400 24px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(CONFIG.agradecimiento.cabecera.split('').join(' '), w / 2, 165);
 
-      // Línea ornamental sutil
-      ctx.strokeStyle = 'rgba(230, 198, 124, 0.45)';
-      ctx.lineWidth = 1.5;
+      // Nombres en letra manuscrita blanca limpia (Sacramento)
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.25)';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '400 108px "Sacramento", cursive';
+      ctx.fillText(CONFIG.agradecimiento.nombres, w / 2, 390);
+      ctx.shadowBlur = 0;
+
+      // Separador fino dorado
+      const lineGrad = ctx.createLinearGradient(w * 0.25, 0, w * 0.75, 0);
+      lineGrad.addColorStop(0, 'rgba(230, 198, 124, 0)');
+      lineGrad.addColorStop(0.5, 'rgba(230, 198, 124, 0.75)');
+      lineGrad.addColorStop(1, 'rgba(230, 198, 124, 0)');
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(w / 2 - 140, 215);
-      ctx.lineTo(w / 2 + 140, 215);
+      ctx.moveTo(w * 0.25, 505);
+      ctx.lineTo(w * 0.75, 505);
       ctx.stroke();
 
-      // Nombres en tipografía manuscrita blanca con ligero halo luminoso
-      ctx.save();
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.28)';
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '400 104px "Sacramento", cursive';
-      ctx.fillText(CONFIG.agradecimiento.nombres, w / 2, 390);
-      ctx.restore();
-
-      // Mensaje de gratitud en cursiva elegante blanca
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      // Mensaje de agradecimiento
+      ctx.fillStyle = '#eef2fb';
       ctx.font = 'italic 400 46px "Cormorant Garamond", Georgia, serif';
       const lineas = CONFIG.agradecimiento.mensaje.split('\n');
       lineas.forEach((linea, idx) => {
-        ctx.fillText(linea, w / 2, 575 + idx * 72);
+        ctx.fillText(linea, w / 2, 615 + idx * 66);
       });
-
-      // Detalle final minimalista
-      ctx.fillStyle = 'rgba(230, 198, 124, 0.7)';
-      ctx.font = '400 28px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText('✦', w / 2, 795);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -841,15 +1093,15 @@
       return tex;
     }
 
-    // Halo dorado suave que se abre tras la placa de agradecimiento
-    function crearTexturaHaloDorado() {
+    // Halo dorado suave detrás de la placa de agradecimiento
+    function crearTexturaHalo() {
       const c = document.createElement('canvas');
       c.width = 512;
       c.height = 512;
       const ctx = c.getContext('2d');
       const g = ctx.createRadialGradient(256, 256, 20, 256, 256, 256);
-      g.addColorStop(0, 'rgba(230, 198, 124, 0.42)');
-      g.addColorStop(0.45, 'rgba(230, 198, 124, 0.14)');
+      g.addColorStop(0, 'rgba(230, 198, 124, 0.34)');
+      g.addColorStop(0.45, 'rgba(230, 198, 124, 0.12)');
       g.addColorStop(1, 'rgba(230, 198, 124, 0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 512, 512);
@@ -857,33 +1109,37 @@
     }
 
     const haloGracias = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.6, 3.2),
+      new THREE.PlaneGeometry(4.4, 3.2),
       new THREE.MeshBasicMaterial({
-        map: crearTexturaHaloDorado(),
+        map: crearTexturaHalo(),
         transparent: true,
         opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
       })
     );
-    haloGracias.position.set(0, 1.72, -2.68);
+    haloGracias.position.set(0, 1.72, -2.52);
     acto3Group.add(haloGracias);
 
     const placaGracias = new THREE.Mesh(
       new THREE.PlaneGeometry(2.65, 1.52),
-      new THREE.MeshBasicMaterial({ map: crearTexturaAgradecimiento(), transparent: true, opacity: 0 })
+      new THREE.MeshBasicMaterial({
+        map: crearTexturaAgradecimiento(),
+        transparent: true,
+        opacity: 0
+      })
     );
-    placaGracias.position.set(0, 1.72, -2.55);
+    placaGracias.position.set(0, 1.72, -2.35);
     acto3Group.add(placaGracias);
 
-    const btnVolver = crearBoton3D("VOLVER A LA GALERÍA", new THREE.Vector3(0, 0.74, -2.35), '#dce3f5', () => {
+    const btnVolver = crearBoton3D("VOLVER A LA GALERÍA", new THREE.Vector3(0, 0.74, -2.2), '#dfe6f6', () => {
       cambiarActo(2);
     });
     btnVolver.material.opacity = 0;
     acto3Group.add(btnVolver);
     scene.add(acto3Group);
 
-    // Redibujar los paneles de texto en cuanto carguen las fuentes web (Sacramento y Cormorant)
+    // Redibujar los paneles de texto en cuanto carguen las fuentes web (Sacramento, Cormorant y Orbitron)
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         cartelUmbral.material.map.dispose();
@@ -894,10 +1150,10 @@
         placaGracias.material.map = crearTexturaAgradecimiento();
         placaGracias.material.needsUpdate = true;
 
-        tarjetas.forEach(item => {
-          item.etiqueta.material.map.dispose();
-          item.etiqueta.material.map = crearTexturaEtiquetaPie(item.textoPie);
-          item.etiqueta.material.needsUpdate = true;
+        nodosTerminos.forEach(nodo => {
+          nodo.mesh.material.map.dispose();
+          nodo.mesh.material.map = crearTexturaTermino(nodo.termino, nodo.esAcentoDorado);
+          nodo.mesh.material.needsUpdate = true;
         });
       });
     }
@@ -909,22 +1165,80 @@
     const colorAtenuado = new THREE.Color(0x7c8599);
     const targetLuzFoco = new THREE.Vector3(0, 1.8, -2.5);
 
+    function soltarTodosLosPlanetas() {
+      planetas.forEach(p => {
+        if (p.agarradoPor) {
+          planetasGroup.attach(p.grupo);
+          p.agarradoPor = null;
+        }
+      });
+      planetaArrastradoWeb = null;
+      controls.enabled = true;
+    }
+
     function cambiarActo(nuevoActo) {
       actoActual = nuevoActo;
       acto1Group.visible = (nuevoActo === 1);
       acto2Group.visible = (nuevoActo === 2 || nuevoActo === 3);
       if (nuevoActo === 3) {
+        soltarTodosLosPlanetas();
         acto3Group.visible = true;
       }
       btnMencion.visible = (nuevoActo === 2);
     }
 
     // =========================================================================
-    // INTERACCIÓN: MANDOS META QUEST 3, HAND TRACKING Y RATÓN
+    // INTERACCIÓN: MANDOS META QUEST 3, HAND TRACKING (AGARRAR) Y RATÓN
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const tempMatrix = new THREE.Matrix4();
+    const tempVec3 = new THREE.Vector3();
     let objetoApuntado = null;
+
+    // Estado para arrastrar planetas en modo pantalla (PC / móvil)
+    let planetaArrastradoWeb = null;
+    const planoArrastre = new THREE.Plane();
+    const puntoInterseccion = new THREE.Vector3();
+
+    function intentarAgarrarPlanetaVR(controller) {
+      if (actoActual !== 2) return false;
+
+      // 1. Agarre directo por cercanía con la mano/mando (menos de 28 cm)
+      const posMando = new THREE.Vector3().setFromMatrixPosition(controller.matrixWorld);
+      for (const p of planetas) {
+        if (p.agarradoPor) continue;
+        p.grupo.getWorldPosition(tempVec3);
+        if (posMando.distanceTo(tempVec3) < 0.28) {
+          controller.attach(p.grupo);
+          p.agarradoPor = controller;
+          return true;
+        }
+      }
+
+      // 2. Agarre a distancia apuntando con el rayo láser
+      tempMatrix.identity().extractRotation(controller.matrixWorld);
+      raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+      raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+      const hits = raycaster.intersectObjects(planetas.map(p => p.hitbox), false);
+      if (hits.length > 0) {
+        const p = hits[0].object.userData;
+        if (!p.agarradoPor) {
+          controller.attach(p.grupo);
+          p.agarradoPor = controller;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function soltarPlanetaVR(controller) {
+      planetas.forEach(p => {
+        if (p.agarradoPor === controller) {
+          planetasGroup.attach(p.grupo);
+          p.agarradoPor = null;
+        }
+      });
+    }
 
     function configurarMando(index) {
       const controller = renderer.xr.getController(index);
@@ -939,12 +1253,19 @@
       });
       controller.add(new THREE.Line(lineGeo, lineMat));
 
+      // Gatillo frontal (select) o pellizco de manos: pulsa botones o agarra planetas
       controller.addEventListener('selectstart', () => {
+        if (intentarAgarrarPlanetaVR(controller)) return;
         tempMatrix.identity().extractRotation(controller.matrixWorld);
         raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
         raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
         ejecutarInteraccion();
       });
+      controller.addEventListener('selectend', () => soltarPlanetaVR(controller));
+
+      // Gatillo lateral de agarre (squeeze): agarra y suelta planetas directamente
+      controller.addEventListener('squeezestart', () => intentarAgarrarPlanetaVR(controller));
+      controller.addEventListener('squeezeend', () => soltarPlanetaVR(controller));
 
       scene.add(controller);
       return controller;
@@ -955,6 +1276,7 @@
 
     function obtenerVisiblesInteractivos() {
       return interactivos.filter(obj => {
+        if (obj.userData.tipo === 'planeta' && actoActual !== 2) return false;
         let p = obj;
         while (p) {
           if (!p.visible) return false;
@@ -975,9 +1297,42 @@
     }
 
     const mouse = new THREE.Vector2(-99, -99);
+    window.addEventListener('pointerdown', (e) => {
+      if (renderer.xr.isPresenting || actoActual !== 2) return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+
+      const hitsPlanetas = raycaster.intersectObjects(planetas.map(p => p.hitbox), false);
+      if (hitsPlanetas.length > 0) {
+        planetaArrastradoWeb = hitsPlanetas[0].object.userData;
+        planetaArrastradoWeb.agarradoPor = 'web';
+        controls.enabled = false;
+        planetaArrastradoWeb.grupo.getWorldPosition(tempVec3);
+        const normalCam = new THREE.Vector3();
+        camera.getWorldDirection(normalCam);
+        planoArrastre.setFromNormalAndCoplanarPoint(normalCam.negate(), tempVec3);
+      }
+    });
+
     window.addEventListener('pointermove', (e) => {
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      if (planetaArrastradoWeb && !renderer.xr.isPresenting) {
+        raycaster.setFromCamera(mouse, camera);
+        if (raycaster.ray.intersectPlane(planoArrastre, puntoInterseccion)) {
+          planetaArrastradoWeb.grupo.position.lerp(puntoInterseccion, 0.35);
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (planetaArrastradoWeb) {
+        planetaArrastradoWeb.agarradoPor = null;
+        planetaArrastradoWeb = null;
+        controls.enabled = true;
+      }
     });
 
     window.addEventListener('click', () => {
@@ -1115,10 +1470,42 @@
 
         const opacidadFilete = THREE.MathUtils.lerp(esApuntado ? 0.95 : 0.24, 0.08, transicionActo3);
         item.marcoObj.matFilete.opacity = THREE.MathUtils.lerp(item.marcoObj.matFilete.opacity, opacidadFilete, 0.1);
-
-        const opacidadPie = THREE.MathUtils.lerp(esApuntado ? 0.96 : (hayOtraEnfocada ? 0.18 : 0.42), 0, transicionActo3);
-        item.etiqueta.material.opacity = THREE.MathUtils.lerp(item.etiqueta.material.opacity, opacidadPie, 0.1);
       });
+
+      // Órbita lenta y elegante de la terminología del curso (se atenúa en el Acto 3)
+      if (acto2Group.visible) {
+        orbitaTerminosGroup.rotation.y = t * 0.048;
+        const opacidadTerminos = THREE.MathUtils.lerp(0.74, 0.04, transicionActo3);
+        nodosTerminos.forEach(nodo => {
+          nodo.mesh.position.y = nodo.baseY + Math.sin(t * 0.7 + nodo.fase) * 0.06;
+          nodo.mesh.material.opacity = opacidadTerminos;
+        });
+
+        // Animación y retorno elástico suave de los mini-planetas interactivos
+        const escalaVisiblePlanetas = THREE.MathUtils.clamp(1 - transicionActo3 * 1.15, 0.001, 1);
+        planetasGroup.visible = (escalaVisiblePlanetas > 0.02);
+        planetas.forEach(p => {
+          p.esfera.rotation.y += 0.006;
+          if (p.lunaOrbita) p.lunaOrbita.rotation.y += 0.022;
+
+          const esApuntadoPlaneta = (objetoApuntado === p.hitbox && actoActual === 2);
+          p.atmosfera.material.opacity = THREE.MathUtils.lerp(
+            p.atmosfera.material.opacity,
+            (p.agarradoPor || esApuntadoPlaneta) ? 0.36 : 0.14,
+            0.12
+          );
+
+          if (!p.agarradoPor) {
+            const targetY = p.homePos.y + Math.sin(t * 1.1 + p.fase) * 0.032;
+            p.grupo.position.x = THREE.MathUtils.lerp(p.grupo.position.x, p.homePos.x, 0.065);
+            p.grupo.position.y = THREE.MathUtils.lerp(p.grupo.position.y, targetY, 0.065);
+            p.grupo.position.z = THREE.MathUtils.lerp(p.grupo.position.z, p.homePos.z, 0.065);
+            p.grupo.rotation.x = THREE.MathUtils.lerp(p.grupo.rotation.x, 0, 0.06);
+            p.grupo.rotation.z = THREE.MathUtils.lerp(p.grupo.rotation.z, 0, 0.06);
+          }
+          p.grupo.scale.setScalar(escalaVisiblePlanetas);
+        });
+      }
 
       // Efecto hover en los botones 3D
       interactivos.filter(o => o.userData.tipo === 'boton').forEach(btn => {
