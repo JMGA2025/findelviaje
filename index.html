@@ -233,18 +233,18 @@
       audioUrl: "musica.mp3",
       volumenMaximo: 0.48,
 
-      // Galería 360°: 10 fotos en círculo perfecto.
+      // Galería 360°: 10 fotos con guiños sutiles a la terminología del curso
       elementos: [
-        { tipo: "foto", src: "foto01.jpg", pie: "Recuerdo 01" },
-        { tipo: "foto", src: "foto02.jpg", pie: "Recuerdo 02" },
-        { tipo: "foto", src: "foto03.jpg", pie: "Recuerdo 03" },
-        { tipo: "foto", src: "foto04.jpg", pie: "Recuerdo 04" },
-        { tipo: "foto", src: "foto05.jpg", pie: "Recuerdo 05" },
-        { tipo: "foto", src: "foto06.jpg", pie: "Recuerdo 06" },
-        { tipo: "foto", src: "foto07.jpg", pie: "Recuerdo 07" },
-        { tipo: "foto", src: "foto08.jpg", pie: "Recuerdo 08" },
-        { tipo: "foto", src: "foto09.jpg", pie: "Recuerdo 09" },
-        { tipo: "foto", src: "foto10.jpg", pie: "Recuerdo 10" }
+        { tipo: "foto", src: "foto01.jpg", pie: "Primer contacto" },
+        { tipo: "foto", src: "foto02.jpg", pie: "Botón Meta" },
+        { tipo: "foto", src: "foto03.jpg", pie: "Passthrough" },
+        { tipo: "foto", src: "foto04.jpg", pie: "Accesos rápidos" },
+        { tipo: "foto", src: "foto05.jpg", pie: "Seguimiento de manos" },
+        { tipo: "foto", src: "foto06.jpg", pie: "Zona de juego" },
+        { tipo: "foto", src: "foto07.jpg", pie: "Explorando en 360°" },
+        { tipo: "foto", src: "foto08.jpg", pie: "Nuevas perspectivas" },
+        { tipo: "foto", src: "foto09.jpg", pie: "En equipo" },
+        { tipo: "foto", src: "foto10.jpg", pie: "El comienzo" }
       ],
 
       // Acto 3: Dedicatoria especial en letra manuscrita blanca sobre panel oscuro
@@ -334,7 +334,12 @@
     luzCalida.position.set(0, 3.6, 0);
     scene.add(luzCalida);
 
-    // --- Suelo minimalista con anillos concéntricos ---
+    // Luz reactiva que se orienta con suavidad hacia la foto enfocada
+    const luzFoco = new THREE.PointLight(0xf5d076, 0, 7.5);
+    luzFoco.position.set(0, 1.8, -2.5);
+    scene.add(luzFoco);
+
+    // --- Suelo minimalista con anillos concéntricos y respiración ambiental ---
     const floorGroup = new THREE.Group();
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(16, 72),
@@ -347,20 +352,52 @@
     floor.rotation.x = -Math.PI / 2;
     floorGroup.add(floor);
 
+    const anillosSuelo = [];
     [1.5, 3.0, 4.6].forEach((r, i) => {
+      const baseOpacity = 0.18 - i * 0.04;
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(r - 0.008, r + 0.008, 96),
+        new THREE.RingGeometry(r - 0.009, r + 0.009, 96),
         new THREE.MeshBasicMaterial({
           color: 0xe6c67c,
           transparent: true,
-          opacity: 0.16 - i * 0.04,
+          opacity: baseOpacity,
           side: THREE.DoubleSide
         })
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.003;
+      ring.userData = { baseOpacity };
       floorGroup.add(ring);
+      anillosSuelo.push(ring);
     });
+
+    // Bruma tenue en el horizonte para dar profundidad arquitectónica al vacío
+    function crearTexturaBruma() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 256, 0, 0);
+      g.addColorStop(0, 'rgba(38, 52, 92, 0.24)');
+      g.addColorStop(0.35, 'rgba(230, 198, 124, 0.06)');
+      g.addColorStop(1, 'rgba(4, 6, 12, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const brumaHorizonte = new THREE.Mesh(
+      new THREE.CylinderGeometry(14.5, 14.5, 4.8, 64, 1, true),
+      new THREE.MeshBasicMaterial({
+        map: crearTexturaBruma(),
+        transparent: true,
+        opacity: 0.85,
+        side: THREE.BackSide,
+        depthWrite: false
+      })
+    );
+    brumaHorizonte.position.y = 2.2;
+    scene.add(brumaHorizonte);
     scene.add(floorGroup);
 
     // --- Partículas flotantes de luz cálida ---
@@ -606,6 +643,39 @@
       const nuevoMarco = construirMarco3D(anchoCalculado, altoCalculado);
       tarjetaData.grupo.add(nuevoMarco.grupoMarco);
       tarjetaData.marcoObj = nuevoMarco;
+
+      // Recoloca el pie discreto justo debajo del nuevo marco
+      if (tarjetaData.etiqueta) {
+        tarjetaData.etiqueta.position.y = -altoCalculado / 2 - 0.13;
+      }
+    }
+
+    // Crea un pie de foto discreto y limpio con guiño al vocabulario del curso
+    function crearTexturaEtiquetaPie(texto) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 100;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = 'rgba(10, 14, 26, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(40, 14, 560, 72, 36);
+      ctx.fill();
+
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(230, 198, 124, 0.35)';
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#edf2ff';
+      ctx.font = '300 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(texto, 320, 51);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
     }
 
     const totalElementos = CONFIG.elementos.length;
@@ -637,11 +707,25 @@
       plano.position.z = 0.008;
       grupo.add(plano);
 
+      // Etiqueta sutil bajo el marco con el guiño del curso
+      const etiqueta = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.92, 0.145),
+        new THREE.MeshBasicMaterial({
+          map: crearTexturaEtiquetaPie(item.pie),
+          transparent: true,
+          opacity: 0.42
+        })
+      );
+      etiqueta.position.set(0, -altoInicial / 2 - 0.13, 0.014);
+      grupo.add(etiqueta);
+
       const datosTarjeta = {
         tipo: 'cuadro',
         grupo,
         plano,
         marcoObj,
+        etiqueta,
+        textoPie: item.pie,
         basePos: new THREE.Vector3(baseX, baseY, baseZ),
         fase: i * 0.75
       };
@@ -757,9 +841,37 @@
       return tex;
     }
 
+    // Halo dorado suave que se abre tras la placa de agradecimiento
+    function crearTexturaHaloDorado() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(256, 256, 20, 256, 256, 256);
+      g.addColorStop(0, 'rgba(230, 198, 124, 0.42)');
+      g.addColorStop(0.45, 'rgba(230, 198, 124, 0.14)');
+      g.addColorStop(1, 'rgba(230, 198, 124, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const haloGracias = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.6, 3.2),
+      new THREE.MeshBasicMaterial({
+        map: crearTexturaHaloDorado(),
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    haloGracias.position.set(0, 1.72, -2.68);
+    acto3Group.add(haloGracias);
+
     const placaGracias = new THREE.Mesh(
       new THREE.PlaneGeometry(2.65, 1.52),
-      new THREE.MeshBasicMaterial({ map: crearTexturaAgradecimiento(), transparent: true })
+      new THREE.MeshBasicMaterial({ map: crearTexturaAgradecimiento(), transparent: true, opacity: 0 })
     );
     placaGracias.position.set(0, 1.72, -2.55);
     acto3Group.add(placaGracias);
@@ -767,6 +879,7 @@
     const btnVolver = crearBoton3D("VOLVER A LA GALERÍA", new THREE.Vector3(0, 0.74, -2.35), '#dce3f5', () => {
       cambiarActo(2);
     });
+    btnVolver.material.opacity = 0;
     acto3Group.add(btnVolver);
     scene.add(acto3Group);
 
@@ -780,22 +893,30 @@
         placaGracias.material.map.dispose();
         placaGracias.material.map = crearTexturaAgradecimiento();
         placaGracias.material.needsUpdate = true;
+
+        tarjetas.forEach(item => {
+          item.etiqueta.material.map.dispose();
+          item.etiqueta.material.map = crearTexturaEtiquetaPie(item.textoPie);
+          item.etiqueta.material.needsUpdate = true;
+        });
       });
     }
 
-    // --- Control de actos ---
+    // --- Control de actos con transición suave hacia el Acto 3 ---
     let actoActual = 1;
+    let transicionActo3 = 0;
+    const colorBlanco = new THREE.Color(0xffffff);
+    const colorAtenuado = new THREE.Color(0x7c8599);
+    const targetLuzFoco = new THREE.Vector3(0, 1.8, -2.5);
+
     function cambiarActo(nuevoActo) {
       actoActual = nuevoActo;
       acto1Group.visible = (nuevoActo === 1);
       acto2Group.visible = (nuevoActo === 2 || nuevoActo === 3);
-      acto3Group.visible = (nuevoActo === 3);
+      if (nuevoActo === 3) {
+        acto3Group.visible = true;
+      }
       btnMencion.visible = (nuevoActo === 2);
-
-      // Atenuar ligeramente la galería en el Acto 3 para dar todo el protagonismo al agradecimiento
-      tarjetas.forEach(t => {
-        t.plano.material.opacity = (nuevoActo === 3) ? 0.18 : 0.98;
-      });
     }
 
     // =========================================================================
@@ -907,14 +1028,35 @@
         controls.update();
       }
 
-      // Ascenso suave de partículas de luz
+      // Progreso suave de la transición hacia el agradecimiento (0 = Galería, 1 = Agradecimiento)
+      const objetivoActo3 = (actoActual === 3) ? 1 : 0;
+      transicionActo3 = THREE.MathUtils.lerp(transicionActo3, objetivoActo3, 0.045);
+      if (actoActual !== 3 && transicionActo3 < 0.01) {
+        acto3Group.visible = false;
+      }
+
+      // Respiración ambiental en el suelo (anillo central con pulso lento) y bruma
+      const pulso = (Math.sin(t * 0.85) + 1) * 0.5;
+      anillosSuelo.forEach((ring, i) => {
+        const faseAnillo = (Math.sin(t * 0.85 - i * 0.9) + 1) * 0.5;
+        ring.material.opacity = ring.userData.baseOpacity * (0.7 + faseAnillo * 0.65);
+        if (i === 0) {
+          const escala = 1 + pulso * 0.045;
+          ring.scale.set(escala, escala, 1);
+        }
+      });
+      brumaHorizonte.material.opacity = 0.72 + pulso * 0.22;
+
+      // Ascenso de partículas: más lento y con mayor calidez en el momento de agradecimiento
       const posArr = particles.geometry.attributes.position.array;
-      const multVelocidad = (actoActual === 3) ? 2.1 : 1.0;
+      const multVelocidad = THREE.MathUtils.lerp(1.0, 0.58, transicionActo3);
       for (let i = 0; i < numParticulas; i++) {
         posArr[i * 3 + 1] += pSpeeds[i] * multVelocidad;
         if (posArr[i * 3 + 1] > 4.8) posArr[i * 3 + 1] = 0.08;
       }
       particles.geometry.attributes.position.needsUpdate = true;
+      particles.material.opacity = THREE.MathUtils.lerp(0.68, 0.92, transicionActo3);
+      particles.material.size = THREE.MathUtils.lerp(0.085, 0.105, transicionActo3);
 
       // Detectar qué objeto está apuntando el usuario
       objetoApuntado = null;
@@ -935,24 +1077,47 @@
         if (hits.length > 0) objetoApuntado = hits[0].object;
       }
 
-      // Levitación sutil y acercamiento suave al apuntar a cualquier foto
+      // Iluminación reactiva orientada hacia la foto enfocada
+      const fotoEnfocada = (actoActual === 2 && objetoApuntado && objetoApuntado.userData.tipo === 'cuadro')
+        ? objetoApuntado.userData
+        : null;
+
+      if (fotoEnfocada) {
+        targetLuzFoco.copy(fotoEnfocada.basePos).multiplyScalar(0.76);
+        targetLuzFoco.y = fotoEnfocada.basePos.y + 0.15;
+        luzFoco.position.lerp(targetLuzFoco, 0.08);
+        luzFoco.intensity = THREE.MathUtils.lerp(luzFoco.intensity, 2.3, 0.08);
+      } else {
+        luzFoco.intensity = THREE.MathUtils.lerp(luzFoco.intensity, 0, 0.06);
+      }
+
+      // Levitación sutil, enfoque con luz y retroceso suave al abrir el agradecimiento
       tarjetas.forEach(item => {
-        const esApuntado = (objetoApuntado === item.plano && actoActual === 2);
-        const factorAcercar = esApuntado ? 0.85 : 1.0;
+        const esApuntado = (fotoEnfocada === item);
+        const hayOtraEnfocada = (fotoEnfocada !== null && !esApuntado);
+
+        // En Acto 3 retroceden ligeramente; al apuntar en Acto 2 se acercan con suavidad
+        const factorBase = THREE.MathUtils.lerp(1.0, 1.26, transicionActo3);
+        const factorAcercar = esApuntado ? 0.84 : factorBase;
 
         const targetX = item.basePos.x * factorAcercar;
         const targetZ = item.basePos.z * factorAcercar;
         const targetY = item.basePos.y + Math.sin(t * 0.85 + item.fase) * 0.038;
 
-        item.grupo.position.x = THREE.MathUtils.lerp(item.grupo.position.x, targetX, 0.08);
-        item.grupo.position.z = THREE.MathUtils.lerp(item.grupo.position.z, targetZ, 0.08);
-        item.grupo.position.y = THREE.MathUtils.lerp(item.grupo.position.y, targetY, 0.08);
+        item.grupo.position.x = THREE.MathUtils.lerp(item.grupo.position.x, targetX, 0.07);
+        item.grupo.position.z = THREE.MathUtils.lerp(item.grupo.position.z, targetZ, 0.07);
+        item.grupo.position.y = THREE.MathUtils.lerp(item.grupo.position.y, targetY, 0.07);
 
-        item.marcoObj.matFilete.opacity = THREE.MathUtils.lerp(
-          item.marcoObj.matFilete.opacity,
-          esApuntado ? 0.95 : 0.28,
-          0.1
-        );
+        // Opacidad y brillo suave para dar protagonismo a la foto enfocada o a la dedicatoria
+        const opacidadObjetivo = THREE.MathUtils.lerp(0.98, 0.14, transicionActo3);
+        item.plano.material.opacity = THREE.MathUtils.lerp(item.plano.material.opacity, opacidadObjetivo, 0.08);
+        item.plano.material.color.lerp(hayOtraEnfocada ? colorAtenuado : colorBlanco, 0.08);
+
+        const opacidadFilete = THREE.MathUtils.lerp(esApuntado ? 0.95 : 0.24, 0.08, transicionActo3);
+        item.marcoObj.matFilete.opacity = THREE.MathUtils.lerp(item.marcoObj.matFilete.opacity, opacidadFilete, 0.1);
+
+        const opacidadPie = THREE.MathUtils.lerp(esApuntado ? 0.96 : (hayOtraEnfocada ? 0.18 : 0.42), 0, transicionActo3);
+        item.etiqueta.material.opacity = THREE.MathUtils.lerp(item.etiqueta.material.opacity, opacidadPie, 0.1);
       });
 
       // Efecto hover en los botones 3D
@@ -961,9 +1126,18 @@
         btn.scale.lerp(new THREE.Vector3(s, s, 1), 0.12);
       });
 
-      // Flotación muy suave de la placa de agradecimiento
-      if (actoActual === 3) {
-        placaGracias.position.y = 1.72 + Math.sin(t * 0.9) * 0.025;
+      // Transición cinematográfica de la placa de agradecimiento y su halo dorado
+      if (acto3Group.visible) {
+        const escalaPlaca = THREE.MathUtils.lerp(0.93, 1.0, transicionActo3);
+        placaGracias.scale.set(escalaPlaca, escalaPlaca, 1);
+        placaGracias.material.opacity = transicionActo3;
+        placaGracias.position.y = 1.72 + Math.sin(t * 0.9) * 0.024;
+
+        const escalaHalo = THREE.MathUtils.lerp(0.75, 1.02 + pulso * 0.06, transicionActo3);
+        haloGracias.scale.set(escalaHalo, escalaHalo, 1);
+        haloGracias.material.opacity = transicionActo3 * (0.78 + pulso * 0.22);
+
+        btnVolver.material.opacity = transicionActo3;
       }
 
       renderer.render(scene, camera);
